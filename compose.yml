@@ -4,6 +4,7 @@ services:
     build:
       context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#a7d29e07db648da029dbc258013a8cc087ab5993
     pull_policy: build
+    command: ["/bin/sh", "-c", "php artisan migrate --force --no-interaction && exec apache2-foreground"]
     restart: unless-stopped
     ports:
       - "127.0.0.1:18089:80"
