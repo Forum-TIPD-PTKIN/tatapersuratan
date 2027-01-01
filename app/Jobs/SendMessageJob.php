@@ -75,8 +75,8 @@ class SendMessageJob implements ShouldQueue
             rtrim($url, '/') . '/api/send-message'
         );
 
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
 
         $result = curl_exec($curl);
 
