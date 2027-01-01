@@ -28,6 +28,8 @@ class User extends Authenticatable implements JWTSubject
 
     protected $guarded = ['id'];
 
+    protected $hidden = ['password', 'remember_token'];
+
     public function getJWTIdentifier()
     {
         return $this->getKey();
