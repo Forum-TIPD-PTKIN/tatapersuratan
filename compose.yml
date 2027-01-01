@@ -1,8 +1,8 @@
 services:
   web:
-    image: app-surat-web:98ab3b9
+    image: app-surat-web:c11c990
     build:
-      context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#98ab3b952c9b3f96732c88df506d1b21258e40b1
+      context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#c11c9900ea6d2d8593579e82ad74f80c5c3772ce
     pull_policy: build
     command: ["/bin/sh", "docker/demo-entrypoint.sh"]
     restart: unless-stopped
