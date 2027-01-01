@@ -22,8 +22,18 @@
 
 							<div class="card">
 								<div class="card-body">
+                        @if(app()->environment('demo'))
+                        <div class="alert alert-info mx-3 mt-3">
+                            <strong>Akses Cepat Akun Demo</strong>
+                            <p class="small mb-2">Data demo direset setiap hari pukul 03.00 WITA.</p>
+                            <div class="d-grid gap-2">
+                                <button type="button" class="btn btn-outline-primary demo-login" data-email="admin@surat.ftipd.org">Admin Demo</button>
+                                <button type="button" class="btn btn-outline-primary demo-login" data-email="pengguna@surat.ftipd.org">Pengguna Demo</button>
+                            </div>
+                            <small>Password demo: DemoSurat2027!</small>
+                        </div>
+                        @endif
 									<div class="m-sm-3">
-										<form>
 											@if(session('error'))
 												<div class="alert alert-danger">
 													{{ session('error') }}
@@ -49,7 +59,6 @@
 												<div style="text-align: center">- atau -</div>
 												<a href="{{ route('google.login') }}" class="btn btn-danger"><i class="fab fa-google"></i> Masuk dengan Google</a>
 											</div>
-										</form>
 									</div>
 								</div>
 							</div>
@@ -113,7 +122,13 @@
 			keyboard: false       
 		});
 
-		$("#myForm").validate({
+        $('.demo-login').on('click', function() {
+            $('#email').val($(this).data('email'));
+            $('#password').val('DemoSurat2027!');
+            login(document.getElementById('myForm'));
+        });
+
+        $("#myForm").validate({
 			messages: {
 				email: "Please enter a valid email address.",
 				password: {
