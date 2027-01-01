@@ -1,6 +1,9 @@
 services:
   web:
-    image: ${APP_IMAGE:?Set APP_IMAGE}
+    image: app-surat-web:a7d29e0
+    build:
+      context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#a7d29e07db648da029dbc258013a8cc087ab5993
+    pull_policy: build
     restart: unless-stopped
     ports:
       - "127.0.0.1:18089:80"
