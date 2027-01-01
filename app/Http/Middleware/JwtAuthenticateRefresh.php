@@ -14,7 +14,11 @@ class JwtAuthenticateRefresh
     {
         try {
             // Autentikasi user dari token yang ada
-            JWTAuth::parseToken()->authenticate();
+            $authenticatedUser = JWTAuth::parseToken()->authenticate();
+            if (!$authenticatedUser) {
+                return response()->json(['message' => 'Unauthorized'], 401);
+            }
+            Auth::setUser($authenticatedUser);
 
             $payload = JWTAuth::getPayload();
             $exp = $payload->get('exp');
