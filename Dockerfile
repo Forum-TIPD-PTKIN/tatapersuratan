@@ -16,3 +16,5 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache public/uploads public/qrcodes \
     && chown -R www-data:www-data storage bootstrap/cache public/uploads public/qrcodes
 EXPOSE 80
+
+RUN printf '<Directory /var/www/html/public/uploads>\nAllowOverride None\n<FilesMatch "\\.(php[0-9]?|phtml|phar|cgi|pl|sh)$">\nRequire all denied\n</FilesMatch>\n</Directory>\n' >> /etc/apache2/conf-available/laravel.conf
