@@ -22,29 +22,32 @@ class WebController extends Controller
 
     public function setSession(Request $request)
     {
-        $user = User::where('email', $request->input('email'))->first();
-        if (!$user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'tidak ditemukan',
-            ], 404);
+        $request->validate(['access_token' => 'required|string']);
+        try {
+            $user = auth()->guard('api')->setToken($request->input('access_token'))->user();
+        } catch (\Throwable $e) {
+            $user = null;
         }
-        //set auth session login untuk middleware
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Sesi tidak valid'], 401);
+        }
+
+        $hakakses = $user->grupUser()->with('grup')->get()->toArray();
         Auth::login($user);
-        //set session
-        session()->put('access_token', $request->input('access_token'));
-        session()->put('akses', $request->input('akses'));
-        session()->put('hakakses', $request->input('hakakses'));
-        session()->put('foto', $request->input('foto'));
-
-        $respon_data = [
+        $request->session()->regenerate();
+        $foto = $user->profil && $user->profil->foto ? $user->profil->foto : 'foto/user-avatar.png';
+        session([
+            'access_token' => $request->input('access_token'),
+            'akses' => $hakakses[0]['grup_id'] ?? null,
+            'hakakses' => $hakakses,
+            'foto' => $foto,
+        ]);
+        return response()->json([
             'success' => true,
-            'message' => 'set berhasil ditemukan',
-        ];
-        $respon_data['hakakses'] = session()->get("hakakses");
-        $respon_data['hakakses_html'] = listAksesHtml(session()->get("hakakses"));
-
-        return response()->json($respon_data, 200);
+            'message' => 'Sesi berhasil dibuat',
+            'hakakses' => $hakakses,
+            'hakakses_html' => listAksesHtml($hakakses),
+        ]);
     }
 
     public function setAkses($grup_id = null)
