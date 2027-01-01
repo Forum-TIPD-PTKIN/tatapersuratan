@@ -46,8 +46,21 @@ class WebController extends Controller
             'success' => true,
             'message' => 'Sesi berhasil dibuat',
             'hakakses' => $hakakses,
-            'hakakses_html' => listAksesHtml($hakakses),
         ]);
+    }
+
+    private function renderDaftarAkses($hakakses)
+    {
+        $html = '';
+        foreach ($hakakses as $akses) {
+            $id = $akses['grup_id'] ?? null;
+            $nama = $akses['grup']['grup'] ?? '';
+            if ($id) {
+                $url = route('akun-set-akses', $id);
+                $html .= '<a class="btn btn-outline-primary m-1" href="' . e($url) . '">' . e($nama) . '</a>';
+            }
+        }
+        return $html;
     }
 
     public function setAkses($grup_id = null)
@@ -74,7 +87,7 @@ class WebController extends Controller
         $hakakses = session()->get("hakakses");
         // dd($hakakses);
         $respon_data['hakakses'] = $hakakses;
-        $respon_data['hakakses_html'] = listAksesHtml($hakakses);
+        $respon_data['hakakses_html'] = $this->renderDaftarAkses($hakakses);
         return response()->json($respon_data, 200);
     }
 
