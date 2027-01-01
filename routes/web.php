@@ -24,10 +24,10 @@ Route::get('/', [WebController::class, 'masuk'])->name('akun-masuk')->middleware
 Route::get('/login', [WebController::class, 'masuk'])->name('login')->middleware('guest');
 // Route::get('/akun-daftar', [WebController::class, 'mendaftar'])->name('akun-daftar')->middleware('guest');
 
-Route::post('/akun-set-session', [WebController::class, 'setSession'])->name('akun-set-session');
+Route::post('/akun-set-session', [WebController::class, 'setSession'])->name('akun-set-session')->middleware('throttle:30,1');
 Route::get('/tte/{kode}', [WebController::class, 'detailTte'])->name('tte');
 
-// Route::group(['middleware' => 'auth'], function () {
+Route::middleware('auth')->group(function () {
 Route::get('/akun-daftar-akses', [WebController::class, 'daftarAkses'])->name('akun-daftar-akses');
 Route::get('/akun-set-akses/{grup_id}', [WebController::class, 'setAkses'])->name('akun-set-akses');
 Route::get('/akun-dashboard', [WebController::class, 'dashboard'])->name('akun-dashboard');
@@ -59,98 +59,4 @@ Route::get('/cetak-lembar-disposisi/{id}', [WebController::class, 'cetakLembarDi
 Route::get('/cetak-surat-keluar', [WebController::class, 'cetakSuratKeluar'])->name('cetak-surat-keluar');
 Route::get('/cetak-surat-masuk', [WebController::class, 'cetakSuratMasuk'])->name('cetak-surat-masuk');
 Route::get('/scan-qrcode', [WebController::class, 'scanQrCode'])->name('scan-qrcode');
-
-
-Route::get('/ujicoba', function () {
-    return view('admin.test');
-});
-
-
-Route::get('/test-job-wa/{nomor}/{pesan}', function ($nomor, $pesan) {
-
-    SendMessageJob::dispatch(
-        $nomor,
-        $pesan
-    );
-
-    return response()->json([
-        'status' => true,
-        'message' => 'Job masuk antrian'
-    ]);
-});
-
-Route::get('/kirim-wa/{nomor}/{pesan}', function ($nomor, $pesan) {
-    $curl = curl_init();
-    $token = env('WA_BLAS_TOKEN');
-    $secret_key = env('WA_BLAS_SECRET');
-    $data = [
-    'phone' => $nomor,
-    'message' => $pesan,
-    'flag' => 'instant',
-    ];
-    curl_setopt($curl, CURLOPT_HTTPHEADER,
-        array(
-            "Authorization: $token.$secret_key",
-        )
-    );
-    curl_setopt($curl, CURLOPT_CUSTOMREQUEST, "POST");
-    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($data));
-    curl_setopt($curl, CURLOPT_URL,  env('WA_BLAS_URL')."api/send-message");
-    curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);
-    curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
-    $result = curl_exec($curl);
-    curl_close($curl);
-    echo "<pre>";
-    print_r($result);
-});
-
-Route::get('/test-ip', function (Request $request) {
-    return [
-        'ip' => $request->ip(),
-        'forwarded' => $request->header('X-Forwarded-For'),
-        'real_ip' => $request->header('X-Real-IP')
-    ];
-});
-
-// });
-
-Route::get('/kirim-wa2', function () {
-    $curl = curl_init();
-
-    $token = "uvQOIWdPSfeMZKZediZyTGMOGqK0Zn0IhcKlCRcBS5fvWwOZlD14f4MDIiOqdoDs";
-    $secret_key = "wn0D3Qn7";
-
-    $payload = [
-        "data" => [
-            [
-                'phone' => '085331019999',
-                'message' => [
-                    'text' => 'WABLAS mantap sekali',
-                    'link' => 'https://iainkendari.ac.id/upload/lampiran/IDUP18180454270911793.pdf',
-                ],
-            ]
-        ]
-    ];
-
-    curl_setopt(
-        $curl,
-        CURLOPT_HTTPHEADER,
-        array(
-            "Authorization: $token.$secret_key",
-            "Content-Type: application/json"
-        )
-    );
-
-    curl_setopt($curl, CURLOPT_CUSTOMREQUEST, "POST");
-    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($payload));
-    curl_setopt($curl, CURLOPT_URL,  "https://sby.wablas.com/api/v2/send-link");
-    curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);
-    curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
-
-    $result = curl_exec($curl);
-    curl_close($curl);
-    echo "<pre>";
-    print_r($result);
 });
