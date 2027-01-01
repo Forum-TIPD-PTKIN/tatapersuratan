@@ -89,33 +89,16 @@
 	var vBaseUrl = "{{ url('/') }}";
 	var access_token=localStorage.getItem('access_token');
 
-	if(access_token){
-		$.ajax({
-			headers: {
-				'Authorization': 'Bearer ' + access_token
-			},
-			type: 'GET',
-			url: 'api/cek-akses/global',
-			async: false,
-			success: function(response) {
-				window.location.replace(vBaseUrl+'/akun-dashboard');
-			},
-			complete: function(xhr) {
-				let responHeader = xhr.getResponseHeader('Authorization');
-				if (responHeader) {
-					let newToken = responHeader.replace('Bearer ', '').trim();
-					localStorage.setItem('access_token', newToken);
-					window.location.replace(vBaseUrl+'/akun-dashboard');
-				}
-				if (xhr.status === 401) {
-					localStorage.clear();
-				}
-			},
-			error: function(xhr, status, error) {
-				localStorage.clear();
-			}
-		});
-	}
+	if (access_token) {
+        $.ajax({
+            type: 'POST',
+            url: '{{ route("akun-set-session") }}',
+            headers: {'X-CSRF-TOKEN': csrfToken},
+            data: {access_token: access_token},
+            success: function() { window.location.replace(vBaseUrl + '/akun-dashboard'); },
+            error: function() { localStorage.clear(); }
+        });
+    }
 
 	$(document).ready(function() {
 
@@ -145,6 +128,24 @@
 		});
 
 		function setSession(param){
+            $.ajax({
+                type: 'POST',
+                url: '{{ route("akun-set-session") }}',
+                headers: {'X-CSRF-TOKEN': csrfToken},
+                data: {access_token: param.access_token},
+                success: function(response) {
+                    param.hakakses = response.hakakses;
+                    param.akses = response.hakakses[0]?.grup_id;
+                    finishSession(param);
+                },
+                error: function() {
+                    localStorage.clear();
+                    appShowNotification(false, ['Sesi tidak valid. Silakan masuk kembali.']);
+                }
+            });
+        }
+
+        function finishSession(param){
 			// console.log(param)
 			localStorage.setItem('access_token', param.access_token);
 			localStorage.setItem('akses', param.akses);
