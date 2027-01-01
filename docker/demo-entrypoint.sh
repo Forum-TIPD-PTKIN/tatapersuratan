@@ -18,13 +18,24 @@ if [ ! -f "$marker" ]; then
     demo_clock | cut -d' ' -f1 > "$marker"
 fi
 
+reset_due() {
+    [ "$2" -ge 3 ] && [ "$1" != "$3" ]
+}
+
 (
+    if reset_due 2027-01-02 02 2027-01-01 ||
+       ! reset_due 2027-01-02 03 2027-01-01 ||
+       reset_due 2027-01-02 03 2027-01-02; then
+        echo "Demo scheduler self-test failed." >&2
+        exit 1
+    fi
+    echo "Demo scheduler self-test passed. Monitoring Asia/Makassar; reset at 03:00 WITA."
     while :; do
         stamp=$(demo_clock)
         day=${stamp% *}
         hour=${stamp##* }
         last=$(cat "$marker" 2>/dev/null || true)
-        if [ "$hour" -ge 3 ] && [ "$day" != "$last" ]; then
+        if reset_due "$day" "$hour" "$last"; then
             echo "Starting daily demo database reset for $day (WITA)."
             if php artisan migrate:fresh --seed --seeder='Database\Seeders\DemoSeeder' --force --no-interaction; then
                 echo "$day" > "$marker"
