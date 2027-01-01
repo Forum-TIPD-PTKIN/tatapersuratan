@@ -1,8 +1,8 @@
 services:
   web:
-    image: app-surat-web:a7d29e0
+    image: app-surat-web:3d2bb2d
     build:
-      context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#a7d29e07db648da029dbc258013a8cc087ab5993
+      context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#3d2bb2d029653cd7f020ab06b1fb18a15051ea7f
     pull_policy: build
     command: ["/bin/sh", "-c", "php artisan migrate --force --no-interaction && exec apache2-foreground"]
     restart: unless-stopped
@@ -12,7 +12,8 @@ services:
       APP_NAME: "Tata Persuratan"
       APP_ENV: staging
       APP_DEBUG: "false"
-      APP_URL: ${APP_URL:-http://localhost:18089}
+      APP_URL: https://surat.ftipd.org
+      SESSION_SECURE_COOKIE: "true"
       APP_KEY: ${APP_KEY:?Set APP_KEY}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       DB_CONNECTION: mysql
@@ -30,6 +31,7 @@ services:
         condition: service_healthy
     networks:
       - backend
+      - frontend
   db:
     image: mysql:8.0
     restart: unless-stopped
@@ -55,3 +57,5 @@ volumes:
 networks:
   backend:
     internal: true
+  frontend: {}
+
