@@ -45,12 +45,12 @@ use App\Http\Controllers\Api\NotifikasiController;
 // });
 
 
-Route::post('auth-login', [AuthController::class, 'login'])->name('auth-login');
+Route::post('auth-login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('auth-login');
 // Route::post('akun-baru-simpan', [AuthController::class, 'simpanPendaftaran'])->name('akun-baru-simpan');
 Route::get('tte/{kode}', [UtilityController::class, 'tte']);
 Route::post('refresh-token', [AuthController::class, 'refreshToken']);
 
-Route::post('kirim-notifikasi', [NotifikasiController::class, 'kirim']);
+Route::post('kirim-notifikasi', [NotifikasiController::class, 'kirim'])->middleware('throttle:30,1');
 
 
 Route::middleware(['jwt.auth.refresh'])->group(function () {
