@@ -14,7 +14,8 @@ class NotifikasiController extends Controller
     {
         $apiKey = $request->header('X-API-KEY');
 
-        if ($apiKey !== env('NOTIF_API_KEY')) {
+        $expected = env('NOTIF_API_KEY');
+        if (!is_string($expected) || $expected === '' || !is_string($apiKey) || !hash_equals($expected, $apiKey)) {
             return response()->json([
                 'status' => false,
                 'pesan'  => 'Unauthorized'
