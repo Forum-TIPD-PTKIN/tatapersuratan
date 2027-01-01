@@ -1,16 +1,16 @@
 services:
   web:
-    image: app-surat-web:3d2bb2d
+    image: app-surat-web:98ab3b9
     build:
-      context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#3d2bb2d029653cd7f020ab06b1fb18a15051ea7f
+      context: https://github.com/Forum-TIPD-PTKIN/tatapersuratan.git#98ab3b952c9b3f96732c88df506d1b21258e40b1
     pull_policy: build
-    command: ["/bin/sh", "-c", "php artisan migrate --force --no-interaction && exec apache2-foreground"]
+    command: ["/bin/sh", "docker/demo-entrypoint.sh"]
     restart: unless-stopped
     ports:
       - "127.0.0.1:18089:80"
     environment:
       APP_NAME: "Tata Persuratan"
-      APP_ENV: staging
+      APP_ENV: demo
       APP_DEBUG: "false"
       APP_URL: https://surat.ftipd.org
       SESSION_SECURE_COOKIE: "true"
